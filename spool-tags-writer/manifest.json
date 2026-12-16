@@ -1,0 +1,63 @@
+{
+  "name": "spool-tags-writer",
+  "title": "Spool Tags Writer",
+  "version": "1.0.6",
+  "author": "LayerLab",
+  "min_daemon_version": "0.14.0",
+  "description": "Lets the Snapmaker U1's RFID reader write NFC spool tags as well as read them. It is the printer side of Spool Tags, a free OrcaSlicer add-on: pick a filament there, put the spool on a head, and this plugin writes an OpenSpool tag as the reader sees it, checking every page. It can also wipe a tag back to blank. It never writes while printing, and normal spool reading carries on as before. Also stops the false \"top cover has been disconnected\" alert after a Klipper restart. Install Bespok3d's \"All the Tags\" collection (Material Tags) first: it brings the RFID Spool Reader this plugin builds on. Tags: tested with NTAG215 stickers, 25 mm (https://link.amazon/B0g6Gnuwk). Other NTAG215 or NTAG216 tags should work; NTAG213 is too small. Guide and the OrcaSlicer add-on: https://layerlab.store/pages/spool-tags",
+  "tagline": "Write NFC spool tags with the U1's own RFID reader.",
+  "category": "filament",
+  "channel": "stable",
+  "printer_specific": true,
+  "changelog": "doc/CHANGELOG.md",
+  "published_at": "2026-12-10",
+  "updated_at": "2026-12-15",
+  "publisher": "PLACEHOLDER",
+  "provides": [],
+  "require": [
+    {
+      "service": "u1-base-fm175xx-reader",
+      "cardinality": "one"
+    },
+    {
+      "service": "rfid-service",
+      "cardinality": "one"
+    }
+  ],
+  "conflicts": [],
+  "requires": {
+    "capabilities": [
+      "rfid-spi"
+    ],
+    "variables": []
+  },
+  "permissions": [
+    "klipper-extra",
+    "klipper-config",
+    "restart"
+  ],
+  "install": {
+    "place": [
+      {
+        "class": "klipper-extra",
+        "src": "files/klipper/extras/spool_tags_writer.py"
+      },
+      {
+        "class": "klipper-extra",
+        "src": "files/klipper/extras/quiet_cover.py"
+      },
+      {
+        "class": "klipper-config",
+        "src": "files/klipper/spool_tags_writer.cfg",
+        "name": "spool_tags_writer.cfg"
+      }
+    ],
+    "restart": [
+      "klipper"
+    ]
+  },
+  "conflict_resolutions": [],
+  "files": [],
+  "attributions": "# Attributions - Spool Tags Writer\n\n**Plugin author:** LayerLab\n\nUses the card hooks added to the U1's fm175xx_reader by Bespok3d's u1-base-fm175xx-reader plugin (GPL-3.0). No upstream code ships in this package.\n\nquiet_cover.py works with Snapmaker's purifier module (Snapmaker/u1-klipper, GPL-3.0); no upstream code ships.\n",
+  "homepage": "https://layerlab.store/pages/spool-tags"
+}
