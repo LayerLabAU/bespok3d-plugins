@@ -1,0 +1,89 @@
+# Build, sign and release both plugins, then submit their store entries to Bespok3d/main-index
+# as a pull request from LayerLabAU's fork. Started by pushing a tag like release-v1.
+#
+# Needs two repo secrets (Settings > Secrets and variables > Actions):
+#   REGISTRY_SIGNING_KEY  the armored private half of the LayerLab publisher key; its public half is
+#                         in LayerLabAU/bespok3d-publisher/keys/<fingerprint>/key.asc
+#   CONTRIBUTOR_TOKEN     a LayerLabAU token that can fork Bespok3d/main-index and open a pull request
+on:
+  push:
+    tags: ['release-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # b3-builder v0.2.0, the builder main-index checks submissions with. Pinned to a commit because
+      # this job holds the signing key.
+      BUILDER_COMMIT: 3109bfa4dbded003ec4f7bb47846df6125f0027d
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+      - name: Refuse to publish unsigned or unsubmittable
+        env:
+          SIGNING_KEY_IS_SET: ${{ secrets.REGISTRY_SIGNING_KEY != '' }}
+          CONTRIBUTOR_TOKEN_IS_SET: ${{ secrets.CONTRIBUTOR_TOKEN != '' }}
+        run: |
+          case "$RELEASE_TAG" in release-v*) ;; *) echo "Not a release tag: $RELEASE_TAG" >&2; exit 1 ;; esac
+          [ "$SIGNING_KEY_IS_SET" = true ] || { echo "Repo secret REGISTRY_SIGNING_KEY is not set." >&2; exit 1; }
+          [ "$CONTRIBUTOR_TOKEN_IS_SET" = true ] || { echo "Repo secret CONTRIBUTOR_TOKEN is not set." >&2; exit 1; }
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Install the builder
+        run: npm install --prefix "$RUNNER_TEMP/b3-builder" "github:Bespok3d/b3-builder#$BUILDER_COMMIT"
+
+      - name: Build and sign both plugins
+        env:
+          B3D_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
+        run: |
+          "$RUNNER_TEMP/b3-builder/node_modules/.bin/b3-builder" build --unit repo --source . \
+              --out "$RUNNER_TEMP/release" --atom-repo "$GITHUB_REPOSITORY"
+          ls -la "$RUNNER_TEMP/release"
+          for atom in "$RUNNER_TEMP"/release/*.atom.json; do
+              jq '{name, version, publisher, require, download_url}' "$atom"
+          done
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          shopt -s nullglob
+          files=()
+          for file in *; do
+              case "$file" in *.atom.json) ;; *) [ -f "$file" ] && files+=("$file") ;; esac
+          done
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$RELEASE_TAG" --notes "Spool Tags Writer and SimplyPrint Bridge for Bespok3d." \
+              "${files[@]}"
+
+      - name: Point the store entries at this release's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINALIZE_ATOM_URLS: ${{ runner.temp }}/b3-builder/node_modules/@bespok3d/builder/dist/action/finalize-atom-urls.js
+        working-directory: ${{ runner.temp }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
+              --jq '[.assets[] | {(.name): .url}] | add' > release-asset-urls.json
+          node "$FINALIZE_ATOM_URLS" release release-asset-urls.json
+          mkdir store-entry
+          cp release/*.atom.json store-entry/
+          for atom in store-entry/*.atom.json; do
+              jq '{name, version, download_url, doc_url, changelog_url}' "$atom"
+          done
+
+      - uses: Bespok3d/main-index/.github/actions/register-atoms@0fc5649a2abe404e7e60e1653a6204c5f221f84b  # main @ 2026-12-16
+        with:
+          submission: pull-request
+          contributor-token: ${{ secrets.CONTRIBUTOR_TOKEN }}
+          atoms-dir: ${{ runner.temp }}/store-entry
