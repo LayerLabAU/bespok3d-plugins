@@ -77,7 +77,11 @@ jobs:
               --jq '[.assets[] | {(.name): .url}] | add' > release-asset-urls.json
           node "$FINALIZE_ATOM_URLS" release release-asset-urls.json
           mkdir store-entry
-          cp release/*.atom.json store-entry/
+          # The builder names live atoms <name>.live.atom.json; main-index keeps them as <name>.atom.json.
+          for atom in release/*.atom.json; do
+              name="$(jq -r .name "$atom")"
+              cp "$atom" "store-entry/${name}.atom.json"
+          done
           for atom in store-entry/*.atom.json; do
               jq '{name, version, download_url, doc_url, changelog_url}' "$atom"
           done
