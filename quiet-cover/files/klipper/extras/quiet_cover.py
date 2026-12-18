@@ -1,4 +1,4 @@
-# Quiet Cover (LayerLab, part of Spool Tags Writer) - stops the U1's false "top cover has been disconnected" alert after a restart.
+# Quiet Cover (LayerLab): stops the U1's false "top cover has been disconnected" alert after a restart.
 #
 # Snapmaker's purifier module starts every Klipper start with _power_detected = False and only changes
 # its mind after power_det_debounce_threshold (3) ADC reports 0.35 s apart - about a second. The screen

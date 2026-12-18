@@ -1,0 +1,47 @@
+{
+  "name": "quiet-cover",
+  "title": "Quiet Cover",
+  "version": "1.0.0",
+  "author": "LayerLab",
+  "min_daemon_version": "0.14.0",
+  "description": "Stops the false \"top cover has been disconnected\" alert the U1 shows right after Klipper restarts. Snapmaker's purifier code starts out assuming the cover is unplugged and needs about a second of readings to say otherwise; the screen checks in that second. This starts it out as connected instead. The same readings still decide, so a cover that really is unplugged is still reported about a second later, with the fans shut off as before. No commands, no settings.",
+  "tagline": "No false top cover alert after a restart.",
+  "category": "system",
+  "channel": "stable",
+  "printer_specific": true,
+  "changelog": "doc/CHANGELOG.md",
+  "published_at": "2026-12-10",
+  "updated_at": "2026-12-19",
+  "publisher": "PLACEHOLDER",
+  "provides": [],
+  "require": [],
+  "conflicts": [],
+  "requires": {
+    "capabilities": [],
+    "variables": []
+  },
+  "permissions": [
+    "klipper-extra",
+    "klipper-config",
+    "restart"
+  ],
+  "install": {
+    "place": [
+      {
+        "class": "klipper-extra",
+        "src": "files/klipper/extras/quiet_cover.py"
+      },
+      {
+        "class": "klipper-config",
+        "src": "files/klipper/quiet_cover.cfg",
+        "name": "quiet_cover.cfg"
+      }
+    ],
+    "restart": [
+      "klipper"
+    ]
+  },
+  "conflict_resolutions": [],
+  "files": [],
+  "attributions": "# Attributions - quiet-cover\n\n**Plugin author:** LayerLab\n\nWorks with Snapmaker's purifier module in the U1 firmware (Snapmaker/u1-klipper, GPL-3.0). No upstream code ships in this package.\n"
+}

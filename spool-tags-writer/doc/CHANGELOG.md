@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.7 - 2026-12-19
+- The false "top cover has been disconnected" fix is no longer in here: it is its own plugin again,
+  Quiet Cover. Install Quiet Cover if you want to keep it. One plugin, one job.
 
 ## 1.0.6 - 2026-12-15
 - A written tag shows on the head every time: the read that fills the screen in now waits until the

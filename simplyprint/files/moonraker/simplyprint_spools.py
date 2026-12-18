@@ -74,7 +74,7 @@ NOTICE_TEXT = (
     "Your U1 can tell SimplyPrint which spool is in each head, all by itself.\n\n"
     "1. In SimplyPrint, open Account settings > API: create an API key and note your company ID "
     "(needs the Pro plan or higher).\n"
-    "2. Here in Fluidd/Mainsail, open the Configuration tab, open simplyprint_spools.conf, "
+    "2. Here in Fluidd/Mainsail, open the Configuration tab, open the bespok3d folder, then simplyprint_spools.conf, "
     "paste both in and click Save. No restart needed.\n"
     "3. Tag your spools in SimplyPrint's NFC tool, using the OpenSpool format.\n\n"
     "Then load a tagged spool and SimplyPrint shows it on that head. "
@@ -504,7 +504,7 @@ class SimplyPrintSpools:
     def __init__(self, config: Any) -> None:
         self.server = config.get_server()
         # Settings come from Bespok3d's Configure (written into moonraker's config) or, if those
-        # are "none", from simplyprint_spools.conf in the printer's config folder, which anyone
+        # are "none", from bespok3d/simplyprint_spools.conf in the printer's config folder, which anyone
         # can edit in Fluidd/Mainsail's Configuration tab. That file is re-read while running,
         # so pasting the key and saving is enough - no restart.
         self.cfg_company = config.get("company_id", "").strip()
@@ -544,14 +544,27 @@ class SimplyPrintSpools:
 
     # ---- settings file
     def _user_path(self) -> str:
+        # In Bespok3d's own folder (config/bespok3d), the one place a plugin may keep the user's
+        # files, so nothing is left in the printer's config folder (ADR-0003, ADR-0028).
+        fm = self.server.lookup_component("file_manager")
+        return os.path.join(fm.get_directory("config"), "bespok3d", USER_FILE)
+
+    def _old_user_path(self) -> str:
+        """Where 0.2.x kept it: the printer's own config folder."""
         fm = self.server.lookup_component("file_manager")
         return os.path.join(fm.get_directory("config"), USER_FILE)
 
     def _make_user_file(self) -> None:
         path = self._user_path()
-        if not os.path.exists(path):
-            with open(path, "w") as f:
-                f.write(USER_FILE_TEMPLATE)
+        if os.path.exists(path):
+            return
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        old = self._old_user_path()
+        if os.path.exists(old):
+            os.replace(old, path)          # keep the key already pasted, and leave nothing behind
+            return
+        with open(path, "w") as f:
+            f.write(USER_FILE_TEMPLATE)
 
     def _read_user_file(self) -> bool:
         """Re-read the file if it changed. True when that switched auto-assign on or off."""

@@ -23,7 +23,7 @@ plugin's own and stays off unless you give it a SimplyPrint company ID and API k
 
 1. In SimplyPrint, open Account settings > API. Create an API key and note your company ID.
    API keys need the SimplyPrint Pro plan or higher.
-2. In Fluidd or Mainsail, open the **Configuration** tab, open **simplyprint_spools.conf**, paste both
+2. In Fluidd or Mainsail, open the **Configuration** tab, open the **bespok3d** folder, then **simplyprint_spools.conf**, paste both
    after the = signs and click **Save**. It switches on within a few seconds, no restart. Until then a
    notice in Fluidd/Mainsail (the bell) says how. (Bespok3d's Configure for this plugin works too.)
 3. Tag your spools in SimplyPrint (its NFC tool), choosing the **OpenSpool** format so the U1 can also
@@ -46,7 +46,7 @@ Notes:
 - It only assigns. A head going empty never unassigns (a restart also empties the tag readings, and
   unassigning then would undo correct assignments). Take spools off in SimplyPrint.
 - The API key is stored on the printer, where anyone on your network who can open Fluidd can read it.
-  Use a key you can revoke. Uninstalling leaves `simplyprint_spools.conf` behind: delete it in Fluidd.
+  Use a key you can revoke. The settings file lives in Bespok3d's own folder (`bespok3d/simplyprint_spools.conf`), so uninstalling Bespok3d takes it away too.
 - Problems are written to `moonraker.log` lines starting `simplyprint_spools:`.
 
 ## Removing it

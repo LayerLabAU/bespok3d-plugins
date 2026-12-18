@@ -17,7 +17,7 @@ of **Spool Tags**, a free OrcaSlicer add-on: https://layerlab.store/pages/spool-
 - Wipes a tag back to blank.
 - Looks at a head's tag for Spool Tags without the printer, Spoolman or SimplyPrint hearing of it.
 - Never writes, wipes or looks while the printer is printing. Normal spool reading carries on as before.
-- Stops the false "top cover has been disconnected" alert after a Klipper restart.
+- The false "top cover has been disconnected" fix that used to be in here is its own plugin now: Quiet Cover.
 
 ## Console commands
 

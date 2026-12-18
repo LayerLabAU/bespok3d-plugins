@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 - 2026-12-19
+
+- The spool auto-assign settings file moves into Bespok3d's own folder:
+  `bespok3d/simplyprint_spools.conf` (it was `simplyprint_spools.conf` at the top of the config
+  folder). A file you already filled in is moved for you, key and all. Nothing is left behind in
+  the printer's own config folder any more.
+- Version 1.0.0: it has been in daily use since 0.2, and Bespok3d counts anything under 1.0 as an
+  experiment.
+
 ## 0.2.15 - 2026-12-11
 
 - Renamed to SimplyPrint Bridge. Same plugin id, so it updates over 0.2.14 in place.
